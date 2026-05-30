@@ -232,4 +232,42 @@ describe("ArrayList - Core Methods", () => {
 			expect(list.isEmpty()).toBe(true);
 		});
 	});
+
+	describe("boundary values", () => {
+		it("should preserve signed zero entries", () => {
+			const list = new ArrayList<number>();
+			list.add(0);
+			list.add(-0);
+
+			expect(Object.is(list.get(0), 0)).toBe(true);
+			expect(Object.is(list.get(1), -0)).toBe(true);
+		});
+
+		it("should store null and undefined values", () => {
+			const list = new ArrayList<null | undefined>({ strict: false });
+			list.add(null);
+			list.add(undefined);
+
+			expect(list.get(0)).toBeNull();
+			expect(list.get(1)).toBeUndefined();
+		});
+
+		it("should preserve numeric and string boundary values", () => {
+			const numbers = new ArrayList<number>();
+			numbers.add(Number.MAX_SAFE_INTEGER);
+			numbers.add(Number.MIN_SAFE_INTEGER);
+
+			const strings = new ArrayList<string>();
+			const longString = "x".repeat(10_000);
+			strings.add("");
+			strings.add(longString);
+
+			expect(numbers.toArray()).toEqual([
+				Number.MAX_SAFE_INTEGER,
+				Number.MIN_SAFE_INTEGER,
+			]);
+			expect(strings.get(0)).toBe("");
+			expect(strings.get(1)).toHaveLength(10_000);
+		});
+	});
 });

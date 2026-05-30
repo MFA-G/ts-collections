@@ -164,4 +164,30 @@ describe("HashSet - Core Methods", () => {
 			expect(set.isEmpty()).toBe(true);
 		});
 	});
+
+	describe("boundary values", () => {
+		it("should follow JavaScript Set semantics for signed zero", () => {
+			set.add(0);
+			set.add(-0);
+
+			expect(set.size()).toBe(1);
+			expect(set.contains(0)).toBe(true);
+			expect(set.contains(-0)).toBe(true);
+		});
+	});
+
+	describe("iterator snapshots", () => {
+		it("should continue over captured values after mutation", () => {
+			set.add(1);
+			set.add(2);
+			const iterator = set.iterator();
+
+			set.add(3);
+
+			expect(iterator.next()).toBe(1);
+			expect(iterator.next()).toBe(2);
+			expect(iterator.hasNext()).toBe(false);
+			expect(set.contains(3)).toBe(true);
+		});
+	});
 });

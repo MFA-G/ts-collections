@@ -208,4 +208,29 @@ describe("HashMap - Core Methods", () => {
 			expect(map.isEmpty()).toBe(true);
 		});
 	});
+
+	describe("boundary values", () => {
+		it("should treat number and string keys as distinct", () => {
+			const mixedMap = new HashMap<number | string, string>({ strict: false });
+			mixedMap.put(1, "number");
+			mixedMap.put("1", "string");
+
+			expect(mixedMap.size()).toBe(2);
+			expect(mixedMap.get(1)).toBe("number");
+			expect(mixedMap.get("1")).toBe("string");
+		});
+
+		it("should treat object keys by reference", () => {
+			const firstKey = { id: 1 };
+			const secondKey = { id: 1 };
+			const objectMap = new HashMap<object, string>();
+
+			objectMap.put(firstKey, "first");
+			objectMap.put(secondKey, "second");
+
+			expect(objectMap.size()).toBe(2);
+			expect(objectMap.get(firstKey)).toBe("first");
+			expect(objectMap.get(secondKey)).toBe("second");
+		});
+	});
 });
